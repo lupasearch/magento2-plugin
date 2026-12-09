@@ -103,6 +103,28 @@ bin/magento indexer:reindex lupasearch_product
 bin/magento indexer:reindex lupasearch_category
 ```
 
+### Queue products only on relevant attribute changes
+
+By default, in "Update by Schedule" mode every change of any product attribute value queues the product
+for reindex. To queue products only when attributes exported to LupaSearch change (searchable, filterable,
+sortable, boost fields and core product fields such as name, description, images, status, visibility,
+prices), enable:
+
+`Stores > Configuration > LupaSearch > Index > Product > Queue Products Only on Relevant Attribute Changes`
+
+or from the command line:
+
+```shell
+bin/magento config:set lupasearch/index/product/track_relevant_changes_only 1
+```
+
+The setting applies to both `lupasearch_product` and `lupasearch_price` views and takes effect on the next
+MView update (no reindex or trigger rebuild needed). Category assignments, tier prices, product links and
+media gallery changes are always queued.
+
+After upgrading the module run `bin/magento setup:upgrade`; it adds the `attribute_id` column to the existing
+`lupasearch_product_cl` and `lupasearch_price_cl` changelog tables and re-creates the MView triggers.
+
 ### 2. Run consumers
 
 Start the LupaSearch queue consumers to process queued tasks:

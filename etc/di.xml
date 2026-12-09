@@ -986,4 +986,84 @@
             <argument name="providerCache" xsi:type="object">LupaSearch\LupaSearchPlugin\Model\Provider\Price\ProviderCacheComposite</argument>
         </arguments>
     </virtualType>
+
+    <virtualType name="LupaSearch\LupaSearchPlugin\Model\Mview\ProductRelevantAttributeIdsProvider" type="LupaSearch\LupaSearchPlugin\Model\Mview\RelevantAttributeIdsProvider">
+        <arguments>
+            <argument name="attributeCodes" xsi:type="array">
+                <item name="name" xsi:type="string">name</item>
+                <item name="description" xsi:type="string">description</item>
+                <item name="short_description" xsi:type="string">short_description</item>
+                <item name="url_key" xsi:type="string">url_key</item>
+                <item name="url_path" xsi:type="string">url_path</item>
+                <item name="image" xsi:type="string">image</item>
+                <item name="small_image" xsi:type="string">small_image</item>
+                <item name="thumbnail" xsi:type="string">thumbnail</item>
+                <item name="media_gallery" xsi:type="string">media_gallery</item>
+                <item name="status" xsi:type="string">status</item>
+                <item name="visibility" xsi:type="string">visibility</item>
+                <item name="is_new" xsi:type="string">is_new</item>
+                <item name="news_from_date" xsi:type="string">news_from_date</item>
+                <item name="news_to_date" xsi:type="string">news_to_date</item>
+                <item name="price" xsi:type="string">price</item>
+                <item name="special_price" xsi:type="string">special_price</item>
+                <item name="special_from_date" xsi:type="string">special_from_date</item>
+                <item name="special_to_date" xsi:type="string">special_to_date</item>
+                <item name="tax_class_id" xsi:type="string">tax_class_id</item>
+                <item name="weight" xsi:type="string">weight</item>
+                <item name="lupasearch_boost" xsi:type="string">lupasearch_boost</item>
+            </argument>
+            <argument name="includeFlaggedAttributes" xsi:type="boolean">true</argument>
+            <argument name="includeBoostAttributes" xsi:type="boolean">true</argument>
+            <argument name="includeSystemAttributes" xsi:type="boolean">true</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="LupaSearch\LupaSearchPlugin\Model\Mview\PriceRelevantAttributeIdsProvider" type="LupaSearch\LupaSearchPlugin\Model\Mview\RelevantAttributeIdsProvider">
+        <arguments>
+            <argument name="attributeCodes" xsi:type="array">
+                <item name="price" xsi:type="string">price</item>
+                <item name="special_price" xsi:type="string">special_price</item>
+                <item name="special_from_date" xsi:type="string">special_from_date</item>
+                <item name="special_to_date" xsi:type="string">special_to_date</item>
+                <item name="tax_class_id" xsi:type="string">tax_class_id</item>
+                <item name="status" xsi:type="string">status</item>
+                <item name="msrp" xsi:type="string">msrp</item>
+            </argument>
+            <argument name="includeFlaggedAttributes" xsi:type="boolean">true</argument>
+            <argument name="flaggedBackendTypes" xsi:type="array">
+                <item name="decimal" xsi:type="string">decimal</item>
+            </argument>
+            <argument name="includeBoostAttributes" xsi:type="boolean">false</argument>
+            <argument name="includeSystemAttributes" xsi:type="boolean">false</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="LupaSearch\LupaSearchPlugin\Model\Mview\ChangelogBatchWalker\ProductIdsSelectBuilder" type="LupaSearch\LupaSearchPlugin\Model\Mview\ChangelogBatchWalker\RelevantAttributesIdsSelectBuilder">
+        <arguments>
+            <argument name="relevantAttributeIdsProvider" xsi:type="object">LupaSearch\LupaSearchPlugin\Model\Mview\ProductRelevantAttributeIdsProvider</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="LupaSearch\LupaSearchPlugin\Model\Mview\ChangelogBatchWalker\PriceIdsSelectBuilder" type="LupaSearch\LupaSearchPlugin\Model\Mview\ChangelogBatchWalker\RelevantAttributesIdsSelectBuilder">
+        <arguments>
+            <argument name="relevantAttributeIdsProvider" xsi:type="object">LupaSearch\LupaSearchPlugin\Model\Mview\PriceRelevantAttributeIdsProvider</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="LupaSearch\LupaSearchPlugin\Model\Mview\ChangelogBatchWalker\ProductIdsContext" type="Magento\Framework\Mview\View\ChangelogBatchWalker\IdsContext">
+        <arguments>
+            <argument name="selectBuilder" xsi:type="object">LupaSearch\LupaSearchPlugin\Model\Mview\ChangelogBatchWalker\ProductIdsSelectBuilder</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="LupaSearch\LupaSearchPlugin\Model\Mview\ChangelogBatchWalker\PriceIdsContext" type="Magento\Framework\Mview\View\ChangelogBatchWalker\IdsContext">
+        <arguments>
+            <argument name="selectBuilder" xsi:type="object">LupaSearch\LupaSearchPlugin\Model\Mview\ChangelogBatchWalker\PriceIdsSelectBuilder</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="LupaSearch\LupaSearchPlugin\Model\Mview\ProductChangelogBatchWalker" type="Magento\Framework\Mview\View\ChangelogBatchWalker">
+        <arguments>
+            <argument name="idsContext" xsi:type="object">LupaSearch\LupaSearchPlugin\Model\Mview\ChangelogBatchWalker\ProductIdsContext</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="LupaSearch\LupaSearchPlugin\Model\Mview\PriceChangelogBatchWalker" type="Magento\Framework\Mview\View\ChangelogBatchWalker">
+        <arguments>
+            <argument name="idsContext" xsi:type="object">LupaSearch\LupaSearchPlugin\Model\Mview\ChangelogBatchWalker\PriceIdsContext</argument>
+        </arguments>
+    </virtualType>
 </config>

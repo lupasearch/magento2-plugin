@@ -52,6 +52,11 @@
                         <label>Include Zero Price Products</label>
                         <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
                     </field>
+                    <field id="track_relevant_changes_only" translate="label comment" type="select" sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0">
+                        <label>Queue Products Only on Relevant Attribute Changes</label>
+                        <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                        <comment>When enabled, "Update by Schedule" mode queues products for LupaSearch only when exported attributes change (searchable, filterable, sortable, boost and core product fields). Changes to other attributes are skipped.</comment>
+                    </field>
                 </group>
             </group>
             <group id="data" translate="label" type="text" sortOrder="40" showInDefault="1" showInWebsite="0" showInStore="0">

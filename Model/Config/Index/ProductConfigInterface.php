@@ -9,4 +9,6 @@ interface ProductConfigInterface
     public function getAttributeMaxProductSize(): int;
 
     public function isZeroPriceEnabled(): bool;
+
+    public function isRelevantChangesTrackingEnabled(): bool;
 }
