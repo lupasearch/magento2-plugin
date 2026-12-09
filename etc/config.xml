@@ -12,6 +12,7 @@
                 <product>
                     <enable_product_content_hash_check>1</enable_product_content_hash_check>
                     <attribute_max_product_size>10000</attribute_max_product_size>
+                    <track_relevant_changes_only>0</track_relevant_changes_only>
                 </product>
             </index>
             <queries>

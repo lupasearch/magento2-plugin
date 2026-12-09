@@ -1,14 +1,34 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Mview/etc/mview.xsd">
-    <view id="lupasearch_product" class="LupaSearch\LupaSearchPlugin\Model\Indexer\Product" group="indexer">
+    <view id="lupasearch_product" class="LupaSearch\LupaSearchPlugin\Model\Indexer\Product" group="indexer" walker="LupaSearch\LupaSearchPlugin\Model\Mview\ProductChangelogBatchWalker">
         <subscriptions>
             <table name="catalog_product_entity" entity_column="entity_id"/>
-            <table name="catalog_product_entity_datetime" entity_column="entity_id"/>
-            <table name="catalog_product_entity_gallery" entity_column="entity_id"/>
-            <table name="catalog_product_entity_int" entity_column="entity_id"/>
+            <table name="catalog_product_entity_datetime" entity_column="entity_id">
+                <additionalColumns>
+                    <column name="attribute_id" cl_name="attribute_id"/>
+                </additionalColumns>
+            </table>
+            <table name="catalog_product_entity_gallery" entity_column="entity_id">
+                <additionalColumns>
+                    <column name="attribute_id" cl_name="attribute_id"/>
+                </additionalColumns>
+            </table>
+            <table name="catalog_product_entity_int" entity_column="entity_id">
+                <additionalColumns>
+                    <column name="attribute_id" cl_name="attribute_id"/>
+                </additionalColumns>
+            </table>
             <table name="catalog_product_entity_media_gallery_value" entity_column="entity_id"/>
-            <table name="catalog_product_entity_text" entity_column="entity_id"/>
-            <table name="catalog_product_entity_varchar" entity_column="entity_id"/>
+            <table name="catalog_product_entity_text" entity_column="entity_id">
+                <additionalColumns>
+                    <column name="attribute_id" cl_name="attribute_id"/>
+                </additionalColumns>
+            </table>
+            <table name="catalog_product_entity_varchar" entity_column="entity_id">
+                <additionalColumns>
+                    <column name="attribute_id" cl_name="attribute_id"/>
+                </additionalColumns>
+            </table>
             <table name="catalog_category_product" entity_column="product_id"/>
         </subscriptions>
     </view>
@@ -18,12 +38,24 @@
             <table name="catalog_category_entity_varchar" entity_column="entity_id"/>
         </subscriptions>
     </view>
-    <view id="lupasearch_price" class="LupaSearch\LupaSearchPlugin\Model\Indexer\Price" group="indexer">
+    <view id="lupasearch_price" class="LupaSearch\LupaSearchPlugin\Model\Indexer\Price" group="indexer" walker="LupaSearch\LupaSearchPlugin\Model\Mview\PriceChangelogBatchWalker">
         <subscriptions>
-            <table name="catalog_product_entity_decimal" entity_column="entity_id"/>
+            <table name="catalog_product_entity_decimal" entity_column="entity_id">
+                <additionalColumns>
+                    <column name="attribute_id" cl_name="attribute_id"/>
+                </additionalColumns>
+            </table>
             <table name="catalog_product_entity_tier_price" entity_column="entity_id"/>
-            <table name="catalog_product_entity_datetime" entity_column="entity_id" />
-            <table name="catalog_product_entity_int" entity_column="entity_id" />
+            <table name="catalog_product_entity_datetime" entity_column="entity_id">
+                <additionalColumns>
+                    <column name="attribute_id" cl_name="attribute_id"/>
+                </additionalColumns>
+            </table>
+            <table name="catalog_product_entity_int" entity_column="entity_id">
+                <additionalColumns>
+                    <column name="attribute_id" cl_name="attribute_id"/>
+                </additionalColumns>
+            </table>
             <table name="catalog_product_link" entity_column="product_id" />
         </subscriptions>
     </view>
