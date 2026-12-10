@@ -701,6 +701,7 @@
             <argument name="pool" xsi:type="array">
                 <item name="searchable" xsi:type="object">LupaSearch\LupaSearchPlugin\Model\Attribute\Product\AfterSave\SearchableAttribute</item>
                 <item name="filterable" xsi:type="object">LupaSearch\LupaSearchPlugin\Model\Attribute\Product\AfterSave\FilterableAttribute</item>
+                <item name="mview_relevant" xsi:type="object">LupaSearch\LupaSearchPlugin\Model\Attribute\Product\AfterSave\RelevantAttribute</item>
             </argument>
         </arguments>
     </type>
