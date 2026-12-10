@@ -10,17 +10,19 @@ use LupaSearch\LupaSearchPlugin\Model\Mview\RelevantAttributeIdsProviderInterfac
 use Magento\Framework\App\ResourceConnection;
 use Magento\Framework\DB\Adapter\AdapterInterface;
 use Magento\Framework\DB\Select;
-use Magento\Framework\Mview\View\ChangelogBatchWalker\IdsSelectBuilder;
+use Magento\Framework\Mview\View\ChangelogBatchWalker\IdsSelectBuilderInterface;
 use Magento\Framework\Mview\View\ChangelogInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
+use RuntimeException;
 
 class RelevantAttributesIdsSelectBuilderTest extends TestCase
 {
     private RelevantAttributesIdsSelectBuilder $object;
 
     /**
-     * @var IdsSelectBuilder|MockObject
+     * @var IdsSelectBuilderInterface|MockObject
      */
     private $idsSelectBuilder;
 
@@ -54,6 +56,11 @@ class RelevantAttributesIdsSelectBuilderTest extends TestCase
      */
     private $select;
 
+    /**
+     * @var LoggerInterface|MockObject
+     */
+    private $logger;
+
     public function testReturnsCoreSelectWhenDisabled(): void
     {
         $this->productConfig->method('isRelevantChangesTrackingEnabled')->willReturn(false);
@@ -69,6 +76,26 @@ class RelevantAttributesIdsSelectBuilderTest extends TestCase
         $this->connection->method('tableColumnExists')->willReturn(false);
         $this->relevantAttributeIdsProvider->expects(self::never())->method('getIds');
         $this->select->expects(self::never())->method('where');
+
+        self::assertSame($this->select, $this->object->build($this->changelog));
+    }
+
+    public function testLogsWarningWhenColumnIsMissing(): void
+    {
+        $this->productConfig->method('isRelevantChangesTrackingEnabled')->willReturn(true);
+        $this->connection->method('tableColumnExists')->willReturn(false);
+        $this->logger->expects(self::once())->method('warning')->with(self::stringContains('lupasearch_product_cl'));
+
+        $this->object->build($this->changelog);
+    }
+
+    public function testLogsErrorAndSkipsFilterWhenColumnCheckFails(): void
+    {
+        $this->productConfig->method('isRelevantChangesTrackingEnabled')->willReturn(true);
+        $this->connection->method('tableColumnExists')->willThrowException(new RuntimeException('DB is gone'));
+        $this->relevantAttributeIdsProvider->expects(self::never())->method('getIds');
+        $this->select->expects(self::never())->method('where');
+        $this->logger->expects(self::once())->method('error')->with(self::stringContains('DB is gone'));
 
         self::assertSame($this->select, $this->object->build($this->changelog));
     }
@@ -143,13 +170,14 @@ class RelevantAttributesIdsSelectBuilderTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->idsSelectBuilder = $this->createMock(IdsSelectBuilder::class);
+        $this->idsSelectBuilder = $this->createMock(IdsSelectBuilderInterface::class);
         $this->resourceConnection = $this->createMock(ResourceConnection::class);
         $this->connection = $this->createMock(AdapterInterface::class);
         $this->productConfig = $this->createMock(ProductConfigInterface::class);
         $this->relevantAttributeIdsProvider = $this->createMock(RelevantAttributeIdsProviderInterface::class);
         $this->changelog = $this->createMock(ChangelogInterface::class);
         $this->select = $this->createMock(Select::class);
+        $this->logger = $this->createMock(LoggerInterface::class);
 
         $this->changelog->method('getName')->willReturn('lupasearch_product_cl');
         $this->idsSelectBuilder->method('build')->with($this->changelog)->willReturn($this->select);
@@ -161,6 +189,7 @@ class RelevantAttributesIdsSelectBuilderTest extends TestCase
             $this->resourceConnection,
             $this->productConfig,
             $this->relevantAttributeIdsProvider,
+            $this->logger,
         );
     }
 }

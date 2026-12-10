@@ -8,9 +8,9 @@ use LupaSearch\LupaSearchPlugin\Model\Config\Index\ProductConfigInterface;
 use LupaSearch\LupaSearchPlugin\Model\Mview\RelevantAttributeIdsProviderInterface;
 use Magento\Framework\App\ResourceConnection;
 use Magento\Framework\DB\Select;
-use Magento\Framework\Mview\View\ChangelogBatchWalker\IdsSelectBuilder;
 use Magento\Framework\Mview\View\ChangelogBatchWalker\IdsSelectBuilderInterface;
 use Magento\Framework\Mview\View\ChangelogInterface;
+use Psr\Log\LoggerInterface;
 use Throwable;
 
 use function array_map;
@@ -20,7 +20,7 @@ class RelevantAttributesIdsSelectBuilder implements IdsSelectBuilderInterface
 {
     public const ATTRIBUTE_ID_COLUMN = 'attribute_id';
 
-    private IdsSelectBuilder $idsSelectBuilder;
+    private IdsSelectBuilderInterface $idsSelectBuilder;
 
     private ResourceConnection $resourceConnection;
 
@@ -28,21 +28,25 @@ class RelevantAttributesIdsSelectBuilder implements IdsSelectBuilderInterface
 
     private RelevantAttributeIdsProviderInterface $relevantAttributeIdsProvider;
 
+    private LoggerInterface $logger;
+
     /**
      * @var array<string, true>
      */
     private array $tablesWithAttributeIdColumn = [];
 
     public function __construct(
-        IdsSelectBuilder $idsSelectBuilder,
+        IdsSelectBuilderInterface $idsSelectBuilder,
         ResourceConnection $resourceConnection,
         ProductConfigInterface $productConfig,
-        RelevantAttributeIdsProviderInterface $relevantAttributeIdsProvider
+        RelevantAttributeIdsProviderInterface $relevantAttributeIdsProvider,
+        LoggerInterface $logger
     ) {
         $this->idsSelectBuilder = $idsSelectBuilder;
         $this->resourceConnection = $resourceConnection;
         $this->productConfig = $productConfig;
         $this->relevantAttributeIdsProvider = $relevantAttributeIdsProvider;
+        $this->logger = $logger;
     }
 
     public function build(ChangelogInterface $changelog): Select
@@ -75,6 +79,8 @@ class RelevantAttributesIdsSelectBuilder implements IdsSelectBuilderInterface
 
     private function hasAttributeIdColumn(ChangelogInterface $changelog): bool
     {
+        $tableName = $changelog->getName();
+
         try {
             $tableName = $this->resourceConnection->getTableName($changelog->getName());
 
@@ -83,6 +89,13 @@ class RelevantAttributesIdsSelectBuilder implements IdsSelectBuilderInterface
             }
 
             if (!$this->resourceConnection->getConnection()->tableColumnExists($tableName, self::ATTRIBUTE_ID_COLUMN)) {
+                $this->logger->warning(sprintf(
+                    'LupaSearch MView: column %s is missing in %s, relevant changes filtering is skipped. '
+                    . 'Run bin/magento setup:upgrade.',
+                    self::ATTRIBUTE_ID_COLUMN,
+                    $tableName,
+                ));
+
                 return false;
             }
 
@@ -90,6 +103,16 @@ class RelevantAttributesIdsSelectBuilder implements IdsSelectBuilderInterface
 
             return true;
         } catch (Throwable $exception) {
+            $this->logger->error(
+                sprintf(
+                    'LupaSearch MView: cannot check column %s in %s, relevant changes filtering is skipped: %s',
+                    self::ATTRIBUTE_ID_COLUMN,
+                    $tableName,
+                    $exception->getMessage(),
+                ),
+                ['exception' => $exception],
+            );
+
             return false;
         }
     }
