@@ -6,8 +6,9 @@ The LupaSearch Magento 2 Plugin integrates LupaSearch's search functionality int
 
 ## Requirements
 
-- **PHP**: >=7.4
-- **Magento 2**: compatible with Magento 2.2.x - 2.4.x
+- **PHP**: 8.2+
+- **Magento 2**: 2.4.7 or newer since version 1.6.0.
+  For Magento 2.2.x - 2.4.6 use version 1.5.x: `composer require lupasearch/magento2-lupasearch-plugin:~1.5.0`
 - **Optional**: For MySQL-based queues, install the [lupasearch/magento2-lupasearch-plugin-queue-db](https://github.com/lupasearch/magento2-plugin-queue-db) extension.
 
 ## Installation
