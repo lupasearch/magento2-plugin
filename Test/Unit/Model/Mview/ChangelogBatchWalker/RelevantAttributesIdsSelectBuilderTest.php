@@ -110,6 +110,37 @@ class RelevantAttributesIdsSelectBuilderTest extends TestCase
         self::assertSame($this->select, $this->object->build($this->changelog));
     }
 
+    public function testColumnCheckIsCachedOncePositive(): void
+    {
+        $this->productConfig->method('isRelevantChangesTrackingEnabled')->willReturn(true);
+        $this->relevantAttributeIdsProvider->method('getIds')->willReturn([73]);
+        $this->connection->method('quoteIdentifier')->willReturnArgument(0);
+        $this->connection->method('quoteInto')->willReturn('attribute_id IN (73)');
+        $this->select->method('where')->willReturnSelf();
+
+        $this->connection
+            ->expects(self::once())
+            ->method('tableColumnExists')
+            ->willReturn(true);
+
+        $this->object->build($this->changelog);
+        $this->object->build($this->changelog);
+    }
+
+    public function testMissingColumnIsCheckedAgain(): void
+    {
+        $this->productConfig->method('isRelevantChangesTrackingEnabled')->willReturn(true);
+        $this->select->expects(self::never())->method('where');
+
+        $this->connection
+            ->expects(self::exactly(2))
+            ->method('tableColumnExists')
+            ->willReturn(false);
+
+        $this->object->build($this->changelog);
+        $this->object->build($this->changelog);
+    }
+
     protected function setUp(): void
     {
         $this->idsSelectBuilder = $this->createMock(IdsSelectBuilder::class);

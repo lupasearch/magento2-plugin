@@ -28,6 +28,11 @@ class RelevantAttributesIdsSelectBuilder implements IdsSelectBuilderInterface
 
     private RelevantAttributeIdsProviderInterface $relevantAttributeIdsProvider;
 
+    /**
+     * @var array<string, true>
+     */
+    private array $tablesWithAttributeIdColumn = [];
+
     public function __construct(
         IdsSelectBuilder $idsSelectBuilder,
         ResourceConnection $resourceConnection,
@@ -71,10 +76,19 @@ class RelevantAttributesIdsSelectBuilder implements IdsSelectBuilderInterface
     private function hasAttributeIdColumn(ChangelogInterface $changelog): bool
     {
         try {
-            $connection = $this->resourceConnection->getConnection();
             $tableName = $this->resourceConnection->getTableName($changelog->getName());
 
-            return $connection->tableColumnExists($tableName, self::ATTRIBUTE_ID_COLUMN);
+            if (isset($this->tablesWithAttributeIdColumn[$tableName])) {
+                return true;
+            }
+
+            if (!$this->resourceConnection->getConnection()->tableColumnExists($tableName, self::ATTRIBUTE_ID_COLUMN)) {
+                return false;
+            }
+
+            $this->tablesWithAttributeIdColumn[$tableName] = true;
+
+            return true;
         } catch (Throwable $exception) {
             return false;
         }
