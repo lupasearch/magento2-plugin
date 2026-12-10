@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace LupaSearch\LupaSearchPlugin\Test\Unit\Model\Mview;
 
 use LupaSearch\LupaSearchPlugin\Model\Config\Queries\ProductConfigInterface;
+use LupaSearch\LupaSearchPlugin\Model\Mview\RelevantAttributeIdsCache;
 use LupaSearch\LupaSearchPlugin\Model\Mview\RelevantAttributeIdsProvider;
 use LupaSearch\LupaSearchPlugin\Model\Provider\Attributes\ContainsProductCodeAttributeMapInterface;
 use LupaSearch\LupaSearchPlugin\Model\Provider\Attributes\SystemAttributeMapInterface;
@@ -18,6 +19,11 @@ class RelevantAttributeIdsProviderTest extends TestCase
      * @var RelevantAttributeIds|MockObject
      */
     private $relevantAttributeIds;
+
+    /**
+     * @var RelevantAttributeIdsCache|MockObject
+     */
+    private $cache;
 
     /**
      * @var ProductConfigInterface|MockObject
@@ -46,6 +52,8 @@ class RelevantAttributeIdsProviderTest extends TestCase
             ->with(['status', 'lupasearch_boost', 'name', 'sku'], true, [])
             ->willReturn([5, 7, 5]);
 
+        $this->cache->expects(self::once())->method('save')->with(self::isType('string'), [5, 7]);
+
         $provider = $this->createProvider(['status', ''], true, [], true, true);
 
         self::assertSame([5, 7], $provider->getIds());
@@ -68,9 +76,39 @@ class RelevantAttributeIdsProviderTest extends TestCase
         self::assertSame([77, 78], $provider->getIds());
     }
 
+    public function testGetIdsReturnsCachedIdsWithoutQuery(): void
+    {
+        $this->cache = $this->createMock(RelevantAttributeIdsCache::class);
+        $this->cache->method('load')->willReturn([11, 12]);
+        $this->cache->expects(self::never())->method('save');
+        $this->relevantAttributeIds->expects(self::never())->method('fetchIds');
+
+        $provider = $this->createProvider(['name'], true, [], false, false);
+
+        self::assertSame([11, 12], $provider->getIds());
+    }
+
+    public function testProductAndPriceProvidersUseDifferentCacheKeys(): void
+    {
+        $keys = [];
+        $this->cache = $this->createMock(RelevantAttributeIdsCache::class);
+        $this->cache->method('load')->willReturnCallback(static function (string $key) use (&$keys): array {
+            $keys[] = $key;
+
+            return [1];
+        });
+
+        $this->createProvider(['name'], true, [], true, true)->getIds();
+        $this->createProvider(['price'], true, ['decimal'], false, false)->getIds();
+
+        self::assertCount(2, array_unique($keys));
+    }
+
     protected function setUp(): void
     {
         $this->relevantAttributeIds = $this->createMock(RelevantAttributeIds::class);
+        $this->cache = $this->createMock(RelevantAttributeIdsCache::class);
+        $this->cache->method('load')->willReturn(null);
         $this->queriesProductConfig = $this->createMock(ProductConfigInterface::class);
         $this->systemAttributeMap = $this->createMock(SystemAttributeMapInterface::class);
         $this->containsProductCodeAttributeMap = $this->createMock(ContainsProductCodeAttributeMapInterface::class);
@@ -89,6 +127,7 @@ class RelevantAttributeIdsProviderTest extends TestCase
     ): RelevantAttributeIdsProvider {
         return new RelevantAttributeIdsProvider(
             $this->relevantAttributeIds,
+            $this->cache,
             $this->queriesProductConfig,
             $this->systemAttributeMap,
             $this->containsProductCodeAttributeMap,
