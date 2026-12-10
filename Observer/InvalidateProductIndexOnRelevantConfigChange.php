@@ -4,17 +4,21 @@ declare(strict_types=1);
 
 namespace LupaSearch\LupaSearchPlugin\Observer;
 
+use LupaSearch\LupaSearchPlugin\Model\Config\Index\ProductConfig;
 use LupaSearch\LupaSearchPlugin\Model\Config\Index\ProductConfigInterface;
 use LupaSearch\LupaSearchPlugin\Model\Indexer\Product\Processor;
 use Magento\Framework\Event\Observer;
 use Magento\Framework\Event\ObserverInterface;
 
-use function in_array;
+use function array_intersect;
 use function is_array;
 
-class InvalidateProductIndexOnBoostFieldsChange implements ObserverInterface
+class InvalidateProductIndexOnRelevantConfigChange implements ObserverInterface
 {
-    private const BOOST_FIELDS_PATH = 'lupasearch/queries/product/boost_fields';
+    private const PATHS = [
+        'lupasearch/queries/product/boost_fields',
+        ProductConfig::XML_CONFIG_PATH_ADDITIONAL_RELEVANT_ATTRIBUTES,
+    ];
 
     private ProductConfigInterface $productConfig;
 
@@ -32,7 +36,7 @@ class InvalidateProductIndexOnBoostFieldsChange implements ObserverInterface
 
         if (
             !is_array($changedPaths) ||
-            !in_array(self::BOOST_FIELDS_PATH, $changedPaths, true) ||
+            !array_intersect(self::PATHS, $changedPaths) ||
             !$this->productConfig->isRelevantChangesTrackingEnabled()
         ) {
             return;

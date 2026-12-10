@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace LupaSearch\LupaSearchPlugin\Model\Mview;
 
+use LupaSearch\LupaSearchPlugin\Model\Config\Index\ProductConfigInterface as IndexProductConfigInterface;
 use LupaSearch\LupaSearchPlugin\Model\Config\Queries\ProductConfigInterface;
 use LupaSearch\LupaSearchPlugin\Model\Provider\Attributes\ContainsProductCodeAttributeMapInterface;
 use LupaSearch\LupaSearchPlugin\Model\Provider\Attributes\SystemAttributeMapInterface;
@@ -23,6 +24,8 @@ class RelevantAttributeIdsProvider implements RelevantAttributeIdsProviderInterf
     private RelevantAttributeIdsCache $cache;
 
     private ProductConfigInterface $queriesProductConfig;
+
+    private IndexProductConfigInterface $indexProductConfig;
 
     private SystemAttributeMapInterface $systemAttributeMap;
 
@@ -44,6 +47,8 @@ class RelevantAttributeIdsProvider implements RelevantAttributeIdsProviderInterf
 
     private bool $includeSystemAttributes;
 
+    private bool $includeConfiguredAttributes;
+
     /**
      * @param string[] $attributeCodes
      * @param string[] $flaggedBackendTypes
@@ -52,17 +57,20 @@ class RelevantAttributeIdsProvider implements RelevantAttributeIdsProviderInterf
         RelevantAttributeIds $relevantAttributeIds,
         RelevantAttributeIdsCache $cache,
         ProductConfigInterface $queriesProductConfig,
+        IndexProductConfigInterface $indexProductConfig,
         SystemAttributeMapInterface $systemAttributeMap,
         ContainsProductCodeAttributeMapInterface $containsProductCodeAttributeMap,
         array $attributeCodes = [],
         bool $includeFlaggedAttributes = true,
         array $flaggedBackendTypes = [],
         bool $includeBoostAttributes = true,
-        bool $includeSystemAttributes = true
+        bool $includeSystemAttributes = true,
+        bool $includeConfiguredAttributes = true
     ) {
         $this->relevantAttributeIds = $relevantAttributeIds;
         $this->cache = $cache;
         $this->queriesProductConfig = $queriesProductConfig;
+        $this->indexProductConfig = $indexProductConfig;
         $this->systemAttributeMap = $systemAttributeMap;
         $this->containsProductCodeAttributeMap = $containsProductCodeAttributeMap;
         $this->attributeCodes = array_values(array_filter($attributeCodes));
@@ -70,6 +78,7 @@ class RelevantAttributeIdsProvider implements RelevantAttributeIdsProviderInterf
         $this->flaggedBackendTypes = array_values(array_filter($flaggedBackendTypes));
         $this->includeBoostAttributes = $includeBoostAttributes;
         $this->includeSystemAttributes = $includeSystemAttributes;
+        $this->includeConfiguredAttributes = $includeConfiguredAttributes;
     }
 
     /**
@@ -103,6 +112,7 @@ class RelevantAttributeIdsProvider implements RelevantAttributeIdsProviderInterf
             $this->flaggedBackendTypes,
             $this->includeBoostAttributes,
             $this->includeSystemAttributes,
+            $this->includeConfiguredAttributes,
         ]));
     }
 
@@ -123,6 +133,10 @@ class RelevantAttributeIdsProvider implements RelevantAttributeIdsProviderInterf
                 array_values($this->systemAttributeMap->getList()),
                 array_values($this->containsProductCodeAttributeMap->getList()),
             );
+        }
+
+        if ($this->includeConfiguredAttributes) {
+            $codes = array_merge($codes, $this->indexProductConfig->getAdditionalRelevantAttributeCodes());
         }
 
         return array_values(array_unique(array_filter($codes)));

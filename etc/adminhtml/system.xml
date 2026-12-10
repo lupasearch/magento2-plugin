@@ -57,6 +57,15 @@
                         <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
                         <comment>When enabled, "Update by Schedule" mode queues products for LupaSearch only when exported attributes change (searchable, filterable, sortable, boost and core product fields). Changes to other attributes are skipped.</comment>
                     </field>
+                    <field id="additional_relevant_attributes" translate="label comment" type="multiselect" sortOrder="35" showInDefault="1" showInWebsite="0" showInStore="0" canRestore="1">
+                        <label>Additional Relevant Attributes</label>
+                        <source_model>LupaSearch\LupaSearchPlugin\Model\Config\Source\ProductAttributeCodes</source_model>
+                        <can_be_empty>1</can_be_empty>
+                        <comment>Attributes that are not searchable, filterable or sortable but are still exported (e.g. read by custom hydrators). Their changes will be queued too. Changing this list invalidates the LupaSearch Products index.</comment>
+                        <depends>
+                            <field id="track_relevant_changes_only">1</field>
+                        </depends>
+                    </field>
                 </group>
             </group>
             <group id="data" translate="label" type="text" sortOrder="40" showInDefault="1" showInWebsite="0" showInStore="0">
