@@ -1037,6 +1037,12 @@
             <argument name="includeSystemAttributes" xsi:type="boolean">false</argument>
         </arguments>
     </virtualType>
+    <type name="LupaSearch\LupaSearchPlugin\Model\Mview\ChangelogBatchWalker\RelevantAttributesIdsSelectBuilder">
+        <arguments>
+            <argument name="idsSelectBuilder" xsi:type="object">Magento\Framework\Mview\View\ChangelogBatchWalker\IdsSelectBuilder</argument>
+            <argument name="logger" xsi:type="object">LupaSearch\LupaSearchPlugin\Model\Indexer\Logger</argument>
+        </arguments>
+    </type>
     <virtualType name="LupaSearch\LupaSearchPlugin\Model\Mview\ChangelogBatchWalker\ProductIdsSelectBuilder" type="LupaSearch\LupaSearchPlugin\Model\Mview\ChangelogBatchWalker\RelevantAttributesIdsSelectBuilder">
         <arguments>
             <argument name="relevantAttributeIdsProvider" xsi:type="object">LupaSearch\LupaSearchPlugin\Model\Mview\ProductRelevantAttributeIdsProvider</argument>
