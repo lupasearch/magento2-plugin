@@ -6,13 +6,13 @@ namespace LupaSearch\LupaSearchPlugin\Test\Unit\Observer;
 
 use LupaSearch\LupaSearchPlugin\Model\Config\Index\ProductConfigInterface;
 use LupaSearch\LupaSearchPlugin\Model\Indexer\Product\Processor;
-use LupaSearch\LupaSearchPlugin\Observer\InvalidateProductIndexOnBoostFieldsChange;
+use LupaSearch\LupaSearchPlugin\Observer\InvalidateProductIndexOnRelevantConfigChange;
 use Magento\Framework\Event;
 use Magento\Framework\Event\Observer;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-class InvalidateProductIndexOnBoostFieldsChangeTest extends TestCase
+class InvalidateProductIndexOnRelevantConfigChangeTest extends TestCase
 {
     /**
      * @var ProductConfigInterface|MockObject
@@ -24,7 +24,7 @@ class InvalidateProductIndexOnBoostFieldsChangeTest extends TestCase
      */
     private $processor;
 
-    private InvalidateProductIndexOnBoostFieldsChange $object;
+    private InvalidateProductIndexOnRelevantConfigChange $object;
 
     public function testInvalidatesWhenBoostFieldsChanged(): void
     {
@@ -32,6 +32,14 @@ class InvalidateProductIndexOnBoostFieldsChangeTest extends TestCase
         $this->processor->expects(self::once())->method('markIndexerAsInvalid');
 
         $this->object->execute($this->createObserver(['lupasearch/queries/product/boost_fields']));
+    }
+
+    public function testInvalidatesWhenAdditionalRelevantAttributesChanged(): void
+    {
+        $this->productConfig->method('isRelevantChangesTrackingEnabled')->willReturn(true);
+        $this->processor->expects(self::once())->method('markIndexerAsInvalid');
+
+        $this->object->execute($this->createObserver(['lupasearch/index/product/additional_relevant_attributes']));
     }
 
     public function testIgnoresOtherPaths(): void
@@ -54,7 +62,7 @@ class InvalidateProductIndexOnBoostFieldsChangeTest extends TestCase
     {
         $this->productConfig = $this->createMock(ProductConfigInterface::class);
         $this->processor = $this->createMock(Processor::class);
-        $this->object = new InvalidateProductIndexOnBoostFieldsChange($this->productConfig, $this->processor);
+        $this->object = new InvalidateProductIndexOnRelevantConfigChange($this->productConfig, $this->processor);
     }
 
     /**

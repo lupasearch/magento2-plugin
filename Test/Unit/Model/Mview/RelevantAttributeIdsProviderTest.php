@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace LupaSearch\LupaSearchPlugin\Test\Unit\Model\Mview;
 
+use LupaSearch\LupaSearchPlugin\Model\Config\Index\ProductConfigInterface as IndexProductConfigInterface;
 use LupaSearch\LupaSearchPlugin\Model\Config\Queries\ProductConfigInterface;
 use LupaSearch\LupaSearchPlugin\Model\Mview\RelevantAttributeIdsCache;
 use LupaSearch\LupaSearchPlugin\Model\Mview\RelevantAttributeIdsProvider;
@@ -29,6 +30,11 @@ class RelevantAttributeIdsProviderTest extends TestCase
      * @var ProductConfigInterface|MockObject
      */
     private $queriesProductConfig;
+
+    /**
+     * @var IndexProductConfigInterface|MockObject
+     */
+    private $indexProductConfig;
 
     /**
      * @var SystemAttributeMapInterface|MockObject
@@ -76,6 +82,18 @@ class RelevantAttributeIdsProviderTest extends TestCase
         self::assertSame([77, 78], $provider->getIds());
     }
 
+    public function testGetIdsIncludesConfiguredAdditionalCodes(): void
+    {
+        $this->indexProductConfig->method('getAdditionalRelevantAttributeCodes')->willReturn(['erp_color', 'name']);
+        $this->relevantAttributeIds
+            ->expects(self::once())
+            ->method('fetchIds')
+            ->with(['name', 'erp_color'], true, [])
+            ->willReturn([3, 99]);
+
+        self::assertSame([3, 99], $this->createProvider(['name'], true, [], false, false)->getIds());
+    }
+
     public function testGetIdsReturnsCachedIdsWithoutQuery(): void
     {
         $this->cache = $this->createMock(RelevantAttributeIdsCache::class);
@@ -110,6 +128,7 @@ class RelevantAttributeIdsProviderTest extends TestCase
         $this->cache = $this->createMock(RelevantAttributeIdsCache::class);
         $this->cache->method('load')->willReturn(null);
         $this->queriesProductConfig = $this->createMock(ProductConfigInterface::class);
+        $this->indexProductConfig = $this->createMock(IndexProductConfigInterface::class);
         $this->systemAttributeMap = $this->createMock(SystemAttributeMapInterface::class);
         $this->containsProductCodeAttributeMap = $this->createMock(ContainsProductCodeAttributeMapInterface::class);
     }
@@ -129,6 +148,7 @@ class RelevantAttributeIdsProviderTest extends TestCase
             $this->relevantAttributeIds,
             $this->cache,
             $this->queriesProductConfig,
+            $this->indexProductConfig,
             $this->systemAttributeMap,
             $this->containsProductCodeAttributeMap,
             $attributeCodes,

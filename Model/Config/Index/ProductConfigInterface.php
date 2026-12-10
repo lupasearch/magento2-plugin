@@ -11,4 +11,9 @@ interface ProductConfigInterface
     public function isZeroPriceEnabled(): bool;
 
     public function isRelevantChangesTrackingEnabled(): bool;
+
+    /**
+     * @return string[]
+     */
+    public function getAdditionalRelevantAttributeCodes(): array;
 }

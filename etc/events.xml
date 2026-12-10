@@ -8,7 +8,7 @@
     </event>
     <event name="admin_system_config_changed_section_lupasearch">
         <observer name="LupaSearch_LupaSearchPlugin_CleanRelevantAttributeIdsCache" instance="LupaSearch\LupaSearchPlugin\Observer\CleanRelevantAttributeIdsCache"/>
-        <observer name="LupaSearch_LupaSearchPlugin_InvalidateProductIndexOnBoostFieldsChange" instance="LupaSearch\LupaSearchPlugin\Observer\InvalidateProductIndexOnBoostFieldsChange"/>
+        <observer name="LupaSearch_LupaSearchPlugin_InvalidateProductIndexOnRelevantConfigChange" instance="LupaSearch\LupaSearchPlugin\Observer\InvalidateProductIndexOnRelevantConfigChange"/>
     </event>
     <event name="lupasearch_reindex_before">
         <observer name="LupaSearch_LupaSearchPlugin_ReindexBefore" instance="LupaSearch\LupaSearchPlugin\Observer\ReindexBefore"/>
