@@ -123,6 +123,11 @@ The setting applies to both `lupasearch_product` and `lupasearch_price` views an
 MView update (no reindex or trigger rebuild needed). Category assignments, tier prices, product links and
 media gallery changes are always queued.
 
+Skipped changes are not queued later, even if the attribute becomes relevant afterwards. Making an attribute
+searchable, filterable or sortable, or changing boost fields, triggers the needed reindex automatically.
+After adding codes to `attributeCodes` in `di.xml`, run
+`bin/magento indexer:reindex lupasearch_product lupasearch_price`.
+
 After upgrading the module run `bin/magento setup:upgrade`; it adds the `attribute_id` column to the existing
 `lupasearch_product_cl` and `lupasearch_price_cl` changelog tables and re-creates the MView triggers.
 

@@ -59,6 +59,11 @@ abstract class AttributeAfterSaveAbstract implements AttributeAfterSaveInterface
         $this->processor->reindexList($ids, true);
     }
 
+    protected function isRelevantChangesTrackingEnabled(): bool
+    {
+        return $this->productConfig->isRelevantChangesTrackingEnabled();
+    }
+
     protected function generateQueries(): void
     {
         $this->queriesGenerator->generateAll();
