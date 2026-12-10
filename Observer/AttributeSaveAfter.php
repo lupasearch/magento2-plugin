@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace LupaSearch\LupaSearchPlugin\Observer;
 
 use LupaSearch\LupaSearchPlugin\Model\Attribute\Product\AttributeAfterSaveInterface;
+use LupaSearch\LupaSearchPlugin\Model\Mview\RelevantAttributeIdsCache;
 use Magento\Catalog\Model\ResourceModel\Eav\Attribute;
 use Magento\Framework\Event\Observer;
 use Magento\Framework\Event\ObserverInterface;
@@ -16,9 +17,14 @@ class AttributeSaveAfter implements ObserverInterface
      */
     private $attributeAfterSave;
 
-    public function __construct(AttributeAfterSaveInterface $attributeAfterSave)
-    {
+    private RelevantAttributeIdsCache $relevantAttributeIdsCache;
+
+    public function __construct(
+        AttributeAfterSaveInterface $attributeAfterSave,
+        RelevantAttributeIdsCache $relevantAttributeIdsCache
+    ) {
         $this->attributeAfterSave = $attributeAfterSave;
+        $this->relevantAttributeIdsCache = $relevantAttributeIdsCache;
     }
 
     public function execute(Observer $observer): void
@@ -29,6 +35,7 @@ class AttributeSaveAfter implements ObserverInterface
             return;
         }
 
+        $this->relevantAttributeIdsCache->clean();
         $this->attributeAfterSave->process($attribute);
     }
 }

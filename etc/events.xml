@@ -3,6 +3,12 @@
     <event name="catalog_entity_attribute_save_after">
         <observer name="LupaSearch_LupaSearchPlugin_AttributeSaveAfter" instance="LupaSearch\LupaSearchPlugin\Observer\AttributeSaveAfter"/>
     </event>
+    <event name="catalog_entity_attribute_delete_after">
+        <observer name="LupaSearch_LupaSearchPlugin_CleanRelevantAttributeIdsCache" instance="LupaSearch\LupaSearchPlugin\Observer\CleanRelevantAttributeIdsCache"/>
+    </event>
+    <event name="admin_system_config_changed_section_lupasearch">
+        <observer name="LupaSearch_LupaSearchPlugin_CleanRelevantAttributeIdsCache" instance="LupaSearch\LupaSearchPlugin\Observer\CleanRelevantAttributeIdsCache"/>
+    </event>
     <event name="lupasearch_reindex_before">
         <observer name="LupaSearch_LupaSearchPlugin_ReindexBefore" instance="LupaSearch\LupaSearchPlugin\Observer\ReindexBefore"/>
     </event>

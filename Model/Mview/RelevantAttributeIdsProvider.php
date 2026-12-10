@@ -13,10 +13,14 @@ use function array_filter;
 use function array_merge;
 use function array_unique;
 use function array_values;
+use function json_encode;
+use function md5;
 
 class RelevantAttributeIdsProvider implements RelevantAttributeIdsProviderInterface
 {
     private RelevantAttributeIds $relevantAttributeIds;
+
+    private RelevantAttributeIdsCache $cache;
 
     private ProductConfigInterface $queriesProductConfig;
 
@@ -46,6 +50,7 @@ class RelevantAttributeIdsProvider implements RelevantAttributeIdsProviderInterf
      */
     public function __construct(
         RelevantAttributeIds $relevantAttributeIds,
+        RelevantAttributeIdsCache $cache,
         ProductConfigInterface $queriesProductConfig,
         SystemAttributeMapInterface $systemAttributeMap,
         ContainsProductCodeAttributeMapInterface $containsProductCodeAttributeMap,
@@ -56,6 +61,7 @@ class RelevantAttributeIdsProvider implements RelevantAttributeIdsProviderInterf
         bool $includeSystemAttributes = true
     ) {
         $this->relevantAttributeIds = $relevantAttributeIds;
+        $this->cache = $cache;
         $this->queriesProductConfig = $queriesProductConfig;
         $this->systemAttributeMap = $systemAttributeMap;
         $this->containsProductCodeAttributeMap = $containsProductCodeAttributeMap;
@@ -71,11 +77,33 @@ class RelevantAttributeIdsProvider implements RelevantAttributeIdsProviderInterf
      */
     public function getIds(): array
     {
-        return array_values(array_unique($this->relevantAttributeIds->fetchIds(
+        $cacheKey = $this->getCacheKey();
+        $ids = $this->cache->load($cacheKey);
+
+        if (null !== $ids) {
+            return $ids;
+        }
+
+        $ids = array_values(array_unique($this->relevantAttributeIds->fetchIds(
             $this->getAttributeCodes(),
             $this->includeFlaggedAttributes,
             $this->flaggedBackendTypes,
         )));
+        $this->cache->save($cacheKey, $ids);
+
+        return $ids;
+    }
+
+    private function getCacheKey(): string
+    {
+        // phpcs:ignore Magento2.Security.InsecureFunction
+        return md5((string)json_encode([
+            $this->attributeCodes,
+            $this->includeFlaggedAttributes,
+            $this->flaggedBackendTypes,
+            $this->includeBoostAttributes,
+            $this->includeSystemAttributes,
+        ]));
     }
 
     /**
